@@ -1,0 +1,67 @@
+version: "0.2"
+
+globalTimeout: 90
+testSuiteTimeout: 90
+testSuiteStep: 90
+
+runson: ${matrix.os}
+
+matrix:
+  os: ["win", "linux"]
+  browser: ["chrome"]
+
+# ---- Secrets (configure these in HyperExecute Secrets UI) ----
+# LT_USERNAME
+# LT_ACCESS_KEY
+
+env:
+  # Inject env var into test code (Scenario 1 uses TEST_MESSAGE)
+  TEST_MESSAGE: "Welcome to TestMu AI"
+
+# ---- Dependency Caching ----
+cacheKey: "pw102-cache-{{ checksum \"package-lock.json\" }}"
+cacheDirectories:
+  - "node_modules"
+
+pre:
+  - npm ci
+  - npx playwright install --with-deps
+
+# ---- Test command ----
+testSuites:
+  - name: "Playwright 102"
+    command: npm test
+
+# ---- Browser / capabilities (dashboard generator also required per instructions) ----
+browsers:
+  - browser: "chrome"
+    version: "latest"
+
+# Enable logs/video/network/screenshot via platform caps / generator as required
+# (This section varies by platform UI; keep dashboard caps ON as instructed.)
+
+# ---- Artifacts Management ----
+artifacts:
+  - name: "playwright-report"
+    path:
+      - playwright-report/
+  - name: "test-results"
+    path:
+      - test-results/
+  - name: "traces"
+    path:
+      - "**/*.zip"
+  - name: "screenshots-videos"
+    path:
+      - "**/*.png"
+      - "**/*.webm"
+
+# ---- Use Secrets in YAML (example) ----
+# Some setups pass these to auth tools or CLI; keeping them here shows usage.
+secrets:
+  - LT_USERNAME
+  - LT_ACCESS_KEY
+
+# Optional post step
+post:
+  - echo "Done. Collect artifacts from dashboard."
